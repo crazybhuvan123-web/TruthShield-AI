@@ -3,131 +3,312 @@ import streamlit as st
 import joblib
 import re
 
-# ==============================
-# PAGE CONFIGURATION
-# ==============================
+# ==========================================
+# PAGE CONFIG
+# ==========================================
 st.set_page_config(
     page_title="TruthShield AI",
     page_icon="🛡️",
     layout="wide"
 )
 
-# ==============================
-# PROFESSIONAL CYBER GLASS UI
-# ==============================
-st.markdown("""
+# ==========================================
+# THEMES
+# ==========================================
+THEMES = {
+    "1 - Cyber Glass": {
+        "bg": "#0B1120",
+        "sidebar": "#0F172A",
+        "card": "#111B2E",
+        "text": "#F8FAFC",
+        "muted": "#94A3B8",
+        "accent": "#3B82F6",
+        "border": "#263550",
+        "input": "#111827"
+    },
+    "2 - White Professional": {
+        "bg": "#F1F5F9",
+        "sidebar": "#FFFFFF",
+        "card": "#FFFFFF",
+        "text": "#0F172A",
+        "muted": "#64748B",
+        "accent": "#2563EB",
+        "border": "#DCE3EC",
+        "input": "#FFFFFF"
+    },
+    "3 - Cyber Red": {
+        "bg": "#090909",
+        "sidebar": "#111111",
+        "card": "#181818",
+        "text": "#F8FAFC",
+        "muted": "#A1A1AA",
+        "accent": "#EF4444",
+        "border": "#3A2020",
+        "input": "#151515"
+    },
+    "4 - AI Futuristic": {
+        "bg": "#0D0820",
+        "sidebar": "#160D2B",
+        "card": "#1B1235",
+        "text": "#F5F3FF",
+        "muted": "#B4A7D6",
+        "accent": "#A855F7",
+        "border": "#39275A",
+        "input": "#1B1235"
+    }
+}
+
+# ==========================================
+# SIDEBAR
+# ==========================================
+st.sidebar.markdown("""
+<div style="padding:8px 0 15px 0;">
+    <div style="font-size:32px;">🛡️</div>
+    <div style="font-size:24px;font-weight:800;">
+        TruthShield AI
+    </div>
+    <div style="font-size:11px;letter-spacing:2px;">
+        AI SECURITY INTELLIGENCE
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+theme_name = st.sidebar.selectbox(
+    "🎨 SELECT UI THEME",
+    list(THEMES.keys())
+)
+
+theme = THEMES[theme_name]
+
+st.sidebar.divider()
+
+page = st.sidebar.radio(
+    "NAVIGATION",
+    ["Dashboard", "Analyze Text", "About Project"]
+)
+
+st.sidebar.divider()
+
+st.sidebar.markdown("""
+<div style="padding:12px;border-radius:12px;
+background:rgba(100,100,100,0.08);">
+    <small>ENGINE STATUS</small>
+    <h4 style="margin:5px 0;">🟢 SYSTEM ONLINE</h4>
+    <small>AI Classification Engine</small>
+</div>
+""", unsafe_allow_html=True)
+
+# ==========================================
+# DYNAMIC CSS
+# ==========================================
+st.markdown(f"""
 <style>
-/* SIMPLE BLACK & WHITE THEME */
 
-.stApp {
-    background-color: #000000 !important;
+.stApp {{
+    background-color: {theme['bg']} !important;
+    color: {theme['text']} !important;
+    font-family: Arial, sans-serif;
+}}
+
+[data-testid="stHeader"] {{
+    background: transparent !important;
+}}
+
+.block-container {{
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+    max-width: 1450px;
+}}
+
+[data-testid="stSidebar"] {{
+    background-color: {theme['sidebar']} !important;
+    border-right: 1px solid {theme['border']};
+}}
+
+[data-testid="stSidebar"] * {{
+    color: {theme['text']} !important;
+}}
+
+h1, h2, h3, h4 {{
+    color: {theme['text']} !important;
+}}
+
+p, label, li {{
+    color: {theme['text']};
+}}
+
+[data-testid="stMetric"] {{
+    background: {theme['card']};
+    border: 1px solid {theme['border']};
+    border-radius: 14px;
+    padding: 18px;
+}}
+
+[data-testid="stMetricLabel"] {{
+    color: {theme['muted']} !important;
+}}
+
+[data-testid="stMetricValue"] {{
+    color: {theme['text']} !important;
+}}
+
+.stTextArea textarea {{
+    background-color: {theme['input']} !important;
+    color: {theme['text']} !important;
+    border: 1px solid {theme['border']} !important;
+    border-radius: 12px !important;
+}}
+
+.stTextArea textarea::placeholder {{
+    color: {theme['muted']} !important;
+}}
+
+[data-baseweb="select"] {{
+    background-color: {theme['card']} !important;
+}}
+
+.stButton button {{
+    background: {theme['accent']} !important;
     color: #FFFFFF !important;
-}
+    border: none !important;
+    border-radius: 10px !important;
+    height: 48px !important;
+    font-weight: 700 !important;
+    transition: 0.2s;
+}}
 
-.stApp p,
-.stApp h1,
-.stApp h2,
-.stApp h3,
-.stApp h4,
-.stApp span,
-.stApp label,
-.stApp li,
-.stMarkdown,
-.stMarkdown p {
-    color: #FFFFFF !important;
-}
+.stButton button:hover {{
+    filter: brightness(1.15);
+    box-shadow: 0 0 18px {theme['accent']}55;
+}}
 
-[data-testid="stSidebar"] {
-    background-color: #000000 !important;
-}
+.stDownloadButton button {{
+    background: {theme['card']} !important;
+    color: {theme['text']} !important;
+    border: 1px solid {theme['border']} !important;
+    border-radius: 10px !important;
+}}
 
-[data-testid="stSidebar"] * {
-    color: #FFFFFF !important;
-}
+hr {{
+    border-color: {theme['border']} !important;
+}}
 
-.stTextInput input,
-.stTextArea textarea {
-    background-color: #000000 !important;
-    color: #FFFFFF !important;
-    border: 1px solid #FFFFFF !important;
-}
+.cyber-card {{
+    background: {theme['card']};
+    border: 1px solid {theme['border']};
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 15px;
+    transition: 0.25s;
+}}
 
-.stTextInput input::placeholder,
-.stTextArea textarea::placeholder {
-    color: #FFFFFF !important;
-}
-/* NAVIGATION SELECTED TEXT */
-[data-testid="stSidebar"] [data-baseweb="select"] {
-    background-color: #FFFFFF !important;
-    color: #000000 !important;
-}
+.cyber-card:hover {{
+    border-color: {theme['accent']};
+    box-shadow: 0 0 20px {theme['accent']}22;
+}}
 
-[data-testid="stSidebar"] [data-baseweb="select"] * {
-    color: #000000 !important;
-}
+.hero-box {{
+    background: linear-gradient(
+        135deg,
+        {theme['card']},
+        {theme['bg']}
+    );
+    border: 1px solid {theme['border']};
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 25px;
+}}
 
-/* DETECTION CATEGORY TEXT */
-[data-testid="stAppViewContainer"] div[style*="background-color"] {
-    color: #000000 !important;
-}
+.hero-sub {{
+    color: {theme['muted']} !important;
+    font-size: 15px;
+    line-height: 1.8;
+}}
 
-[data-testid="stAppViewContainer"] div[style*="background-color"] p,
-[data-testid="stAppViewContainer"] div[style*="background-color"] span {
-    color: #000000 !important;
-}
+.card-label {{
+    color: {theme['muted']};
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}}
 
-/* ANALYSIS OUTPUT ALERTS */
-[data-testid="stAlert"] p,
-[data-testid="stAlert"] span,
-[data-testid="stAlert"] div {
-    color: #000000 !important;
-}
+.card-value {{
+    color: {theme['text']};
+    font-size: 25px;
+    font-weight: 800;
+    margin-top: 10px;
+}}
 
-/* RISK ASSESSMENT */
-[data-testid="stMetric"] label,
-[data-testid="stMetric"] div {
-    color: #FFFFFF !important;
-}
+.card-description {{
+    color: {theme['muted']};
+    font-size: 13px;
+    margin-top: 8px;
+}}
 
-/* REPORT TEXT */
-[data-testid="stCode"] pre,
-[data-testid="stCode"] code {
-    color: #000000 !important;
-}
-/* NAVIGATION DROPDOWN FIX */
+.status-pill {{
+    display: inline-block;
+    background: {theme['accent']}20;
+    border: 1px solid {theme['accent']}55;
+    color: {theme['accent']};
+    padding: 7px 13px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+}}
 
-[data-testid="stSidebar"] [data-baseweb="select"] div {
-    color: #000000 !important;
-}
+.scan-box {{
+    background: {theme['card']};
+    border: 1px solid {theme['border']};
+    border-radius: 15px;
+    padding: 20px;
+}}
 
-[data-testid="stSidebar"] [data-baseweb="select"] span {
-    color: #000000 !important;
-}
+.scan-line {{
+    height: 3px;
+    width: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        {theme['accent']},
+        transparent
+    );
+    animation: scan 2s infinite;
+}}
 
-[data-testid="stSidebar"] [data-baseweb="select"] input {
-    color: #000000 !important;
-    -webkit-text-fill-color: #000000 !important;
-}
+@keyframes scan {{
+    0% {{opacity: 0.3;}}
+    50% {{opacity: 1;}}
+    100% {{opacity: 0.3;}}
+}}
 
-/* Selected option text */
-[data-testid="stSidebar"] [role="combobox"] {
-    color: #000000 !important;
-    -webkit-text-fill-color: #000000 !important;
-}
+.footer {{
+    text-align: center;
+    color: {theme['muted']};
+    padding: 25px;
+    border-top: 1px solid {theme['border']};
+    margin-top: 30px;
+    font-size: 12px;
+}}
+
 </style>
 """, unsafe_allow_html=True)
-# ==============================
-# LOAD MACHINE LEARNING MODEL
-# ==============================
+
+# ==========================================
+# LOAD MODEL
+# ==========================================
 @st.cache_resource
 def load_model():
     return joblib.load("truthshield_model.pkl")
 
-model = load_model()
+try:
+    model = load_model()
+except Exception as e:
+    st.error(f"Model loading error: {e}")
+    st.stop()
 
-# ==============================
-# SUSPICIOUS INDICATOR DETECTION
-# ==============================
+# ==========================================
+# INDICATOR DETECTION
+# ==========================================
 def check_indicators(text):
 
     indicators = []
@@ -139,19 +320,16 @@ def check_indicators(text):
             "within 24 hours", "limited time",
             "hurry", "today only"
         ],
-
         "Reward Claims": [
             "lottery", "prize", "free money",
             "winner", "reward", "claim",
             "won a prize"
         ],
-
         "Account Security": [
             "otp", "password", "verify account",
             "account blocked", "verification",
             "login details"
         ],
-
         "Money Requests": [
             "processing fee", "send money",
             "payment", "bank details",
@@ -159,9 +337,7 @@ def check_indicators(text):
         ]
     }
 
-    # KEYWORD CHECKS
     for category, words in checks.items():
-
         found = [word for word in words if word in text_lower]
 
         if found:
@@ -170,9 +346,7 @@ def check_indicators(text):
                 "words": found
             })
 
-    # ==============================
     # URL DETECTION
-    # ==============================
     urls = re.findall(
         r'https?://\S+|www\.\S+',
         text,
@@ -181,58 +355,40 @@ def check_indicators(text):
 
     if urls:
 
-        suspicious_link_found = False
-
         suspicious_patterns = [
-            "bit.ly",
-            "tinyurl",
-            "shorturl",
-            "t.co",
-            "is.gd",
-            "cutt.ly",
-            "login",
-            "verify",
-            "claim",
-            "free"
+            "bit.ly", "tinyurl", "shorturl",
+            "t.co", "is.gd", "cutt.ly",
+            "login", "verify", "claim", "free"
         ]
 
-        for url in urls:
+        suspicious = any(
+            any(pattern in url.lower()
+                for pattern in suspicious_patterns)
+            for url in urls
+        )
 
-            if any(pattern in url.lower() for pattern in suspicious_patterns):
-                suspicious_link_found = True
+        indicators.append({
+            "category": "Link Risk" if suspicious else "Links",
+            "words": [
+                "Suspicious link pattern detected"
+                if suspicious
+                else "Link detected - verify before opening"
+            ]
+        })
 
-        if suspicious_link_found:
-
-            indicators.append({
-                "category": "Link Risk",
-                "words": ["Suspicious link pattern detected"]
-            })
-
-        else:
-
-            indicators.append({
-                "category": "Links",
-                "words": ["Link detected - verify before opening"]
-            })
-
-    # ==============================
-    # PHONE NUMBER DETECTION
-    # ==============================
+    # PHONE DETECTION
     phone_numbers = re.findall(
         r'\b(?:\+?\d{1,3}[- ]?)?\d{10}\b',
         text
     )
 
     if phone_numbers:
-
         indicators.append({
             "category": "Phone Numbers",
             "words": ["Phone number detected"]
         })
 
-    # ==============================
-    # SENSITIVE INFORMATION CHECK
-    # ==============================
+    # SENSITIVE INFORMATION
     sensitive_keywords = [
         "share your otp",
         "send otp",
@@ -252,7 +408,6 @@ def check_indicators(text):
     ]
 
     if found_sensitive:
-
         indicators.append({
             "category": "Sensitive Information Request",
             "words": found_sensitive
@@ -260,300 +415,314 @@ def check_indicators(text):
 
     return indicators
 
+# ==========================================
+# REUSABLE CARD
+# ==========================================
+def create_card(label, value, description):
+    st.markdown(f"""
+    <div class="cyber-card">
+        <div class="card-label">{label}</div>
+        <div class="card-value">{value}</div>
+        <div class="card-description">{description}</div>
+    </div>
+    """, unsafe_allow_html=True)
 
-# ==============================
-# SIDEBAR NAVIGATION
-# ==============================
-st.sidebar.title("🛡️ TruthShield AI")
-st.sidebar.caption("AI Fake News & Scam Detector")
-st.sidebar.divider()
-
-page = st.sidebar.selectbox(
-    "Navigation",
-    ["Dashboard", "Analyze Text", "About Project"]
-)
-
-
-# ==============================
-# DASHBOARD PAGE
-# ==============================
+# ==========================================
+# DASHBOARD
+# ==========================================
 if page == "Dashboard":
 
-    st.title("🛡️ TruthShield AI")
-
-    st.subheader("AI Fake News & Scam Detection System")
-
-    st.write(
-        "An intelligent security platform designed to analyze text, "
-        "identify suspicious patterns, and help users recognize "
-        "potential scams and misleading information."
-    )
-
-    st.divider()
-
-    col1, col2, col3 = st.columns(3)
-
-    col1.metric("Detection System", "ACTIVE 🟢")
-    col2.metric("AI Engine", "ML Model")
-    col3.metric("Categories", "3")
-
-    st.subheader("Detection Categories")
+    st.markdown("""
+    <div class="hero-box">
+        <div class="status-pill">● SYSTEM OPERATIONAL</div>
+        <h1 style="font-size:35px;margin-top:18px;">
+            TruthShield AI Dashboard
+        </h1>
+        <div class="hero-sub">
+            AI-powered text classification and suspicious message
+            analysis platform.
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
     c1, c2, c3 = st.columns(3)
 
     with c1:
-        st.error("🚨 Scam")
-        st.write("Identifies scam-like messages.")
+        create_card(
+            "SYSTEM STATUS",
+            "🟢 ACTIVE",
+            "Detection engine operational"
+        )
 
     with c2:
-        st.info("📰 News-like")
-        st.write("Classifies text resembling news.")
+        create_card(
+            "AI ENGINE",
+            "ML MODEL",
+            "Machine learning classification"
+        )
 
     with c3:
-        st.success("✅ Normal")
-        st.write("Identifies ordinary messages.")
+        create_card(
+            "CLASSIFICATION",
+            "03 TYPES",
+            "Scam · News-like · Normal"
+        )
 
-    st.divider()
+    st.markdown("## Detection Modules")
 
-    st.info("Select Analyze Text from the sidebar to begin.")
+    c1, c2, c3 = st.columns(3)
 
+    with c1:
+        create_card(
+            "SCAM DETECTION",
+            "🚨 Scam",
+            "Detects scam-like messages and suspicious patterns."
+        )
 
-# ==============================
-# ANALYZE TEXT PAGE
-# ==============================
+    with c2:
+        create_card(
+            "NEWS ANALYSIS",
+            "📰 News-like",
+            "Identifies text resembling news content."
+        )
+
+    with c3:
+        create_card(
+            "TEXT CLASSIFIER",
+            "✅ Normal",
+            "Classifies ordinary text using the ML model."
+        )
+
+    st.markdown("## Security Scanner")
+
+    st.markdown("""
+    <div class="scan-box">
+        <h4>SCANNER READY</h4>
+        <p>AI detection engine is ready to analyze text.</p>
+        <div class="scan-line"></div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.info("Choose Analyze Text from the sidebar to scan a message.")
+
+# ==========================================
+# ANALYZE TEXT
+# ==========================================
 elif page == "Analyze Text":
 
-    st.title("🛡️ Intelligence Scanner")
-
-    st.markdown(
-        """
-        <div style="color:#A9BCD4; font-size:16px; margin-bottom:10px;">
-            Analyze suspicious messages, detect warning signs, and evaluate
-            text using our experimental AI security engine.
+    st.markdown("""
+    <div class="hero-box">
+        <div class="status-pill">● AI ENGINE READY</div>
+        <h1 style="font-size:32px;margin-top:15px;">
+            Intelligence Scanner
+        </h1>
+        <div class="hero-sub">
+            Analyze messages and inspect suspicious indicators.
         </div>
-        """,
-        unsafe_allow_html=True
-    )
+    </div>
+    """, unsafe_allow_html=True)
 
     text = st.text_area(
-        "Message Input",
-        placeholder="Paste text here...",
+        "MESSAGE INPUT",
+        placeholder="Paste a message to analyze...",
         height=220
     )
 
-    if st.button("🔍 Analyze Text", use_container_width=True):
+    if st.button("🔍 ANALYZE MESSAGE", use_container_width=True):
 
         if not text.strip():
-
-            st.warning("Please enter text first.")
+            st.warning("Please enter text before analysis.")
 
         else:
 
-            # ML PREDICTION
+            # MODEL PREDICTION
             prediction = model.predict([text])[0]
 
-            # CONFIDENCE SCORE
+            # CONFIDENCE
             probabilities = model.predict_proba([text])[0]
             confidence = max(probabilities) * 100
 
             # INDICATORS
             indicators = check_indicators(text)
+            categories = [item["category"] for item in indicators]
 
-            categories = [
-                item["category"] for item in indicators
-            ]
-
-            # ==============================
             # RISK ASSESSMENT
-            # ==============================
             if any(category in categories for category in [
                 "Money Requests",
                 "Account Security",
                 "Link Risk",
                 "Sensitive Information Request"
             ]):
-
                 risk_level = "HIGH"
 
             elif len(categories) >= 2:
-
                 risk_level = "MEDIUM"
 
             else:
-
                 risk_level = "LOW"
 
-            # ==============================
-            # ANALYSIS REPORT
-            # ==============================
             st.divider()
-            st.subheader("📊 Analysis Report")
+            st.markdown("## 📊 Analysis Results")
 
             if prediction == "Scam":
-
-                st.error("🚨 Scam-like Text Detected")
+                st.error("🚨 SCAM-LIKE TEXT DETECTED")
 
             elif prediction == "News-like":
-
-                st.info("📰 News-like Text Detected")
+                st.info("📰 NEWS-LIKE TEXT DETECTED")
 
             else:
+                st.success("✅ NORMAL TEXT DETECTED")
 
-                st.success("✅ Normal Text Detected")
+            c1, c2 = st.columns(2)
 
-            col1, col2 = st.columns(2)
+            c1.metric("AI Prediction", str(prediction))
+            c2.metric("Model Confidence", f"{confidence:.2f}%")
 
-            col1.metric("AI Prediction", str(prediction))
+            st.progress(max(0, min(int(confidence), 100)))
 
-            col2.metric(
-                "Model Confidence",
-                f"{confidence:.2f}%"
-            )
+            # RISK ASSESSMENT
+            st.markdown("## 🛡️ Risk Assessment")
 
-            # ==============================
-            # COPY ANALYSIS REPORT
-            # ==============================
-            st.subheader("📋 Copy Analysis Report")
+            if risk_level == "HIGH":
+                st.error("🔴 HIGH RISK")
+
+            elif risk_level == "MEDIUM":
+                st.warning("🟠 MEDIUM RISK")
+
+            else:
+                st.success("🟢 LOW RISK")
+
+            # SUMMARY
+            st.markdown("## 📝 Risk Summary")
+
+            if risk_level == "HIGH":
+                st.write(
+                    "This message contains potentially risky patterns "
+                    "or sensitive information requests. Verify it "
+                    "through an official source."
+                )
+
+            elif risk_level == "MEDIUM":
+                st.write(
+                    "This message contains some suspicious patterns. "
+                    "Review its claims carefully."
+                )
+
+            else:
+                st.write(
+                    "No major warning signals were detected. "
+                    "This does not guarantee the message is safe."
+                )
+
+            # INDICATORS
+            st.markdown("## 🔎 Suspicious Indicators")
+
+            if indicators:
+                for item in indicators:
+                    st.warning(
+                        f"⚠️ {item['category']}: "
+                        f"{', '.join(item['words'])}"
+                    )
+            else:
+                st.success("No suspicious indicators found.")
+
+            # REPORT
+            st.markdown("## 📋 Analysis Report")
 
             report_text = (
                 "TRUTHSHIELD AI - ANALYSIS REPORT\n"
+                "================================\n"
                 f"AI Prediction: {prediction}\n"
                 f"Model Confidence: {confidence:.2f}%\n"
                 f"Risk Level: {risk_level}\n"
-                "\nNote: This is an experimental AI analysis. "
-                "Always verify suspicious messages independently."
+                f"Indicators Found: {len(indicators)}\n\n"
+                "This is an experimental AI analysis. "
+                "Verify important messages independently."
             )
 
             st.code(report_text, language=None)
 
-            # ==============================
-            # DOWNLOAD REPORT
-            # ==============================
             st.download_button(
-                label="📥 Download Analysis Report",
+                label="📥 DOWNLOAD REPORT",
                 data=report_text,
                 file_name="TruthShield_Analysis_Report.txt",
                 mime="text/plain",
                 use_container_width=True
             )
 
-            st.progress(int(confidence))
-
-            # ==============================
-            # RISK LEVEL
-            # ==============================
-            st.subheader("🛡️ Risk Assessment")
-
-            if risk_level == "HIGH":
-
-                st.error("🔴 HIGH RISK")
-
-            elif risk_level == "MEDIUM":
-
-                st.warning("🟠 MEDIUM RISK")
-
-            else:
-
-                st.success("🟢 LOW RISK")
-
-            # ==============================
-            # RISK SUMMARY
-            # ==============================
-            st.subheader("📝 Risk Summary")
-
-            if risk_level == "HIGH":
-
-                st.write(
-                    "This message contains potentially risky "
-                    "patterns or sensitive information requests. "
-                    "Verify it through an official source."
-                )
-
-            elif risk_level == "MEDIUM":
-
-                st.write(
-                    "This message contains some suspicious "
-                    "patterns. Review its claims carefully."
-                )
-
-            else:
-
-                st.write(
-                    "No major warning signals were detected "
-                    "by the current rules. This does not "
-                    "guarantee the message is safe."
-                )
-
-            # ==============================
-            # SUSPICIOUS INDICATORS
-            # ==============================
-            st.subheader("🔎 Suspicious Indicators")
-
-            if indicators:
-
-                for item in indicators:
-
-                    st.warning(
-                        f"⚠️ {item['category']}: "
-                        f"{', '.join(item['words'])}"
-                    )
-
-            else:
-
-                st.success("No suspicious indicators found.")
-
-            # ==============================
-            # DISCLAIMER
-            # ==============================
             st.divider()
 
             st.warning(
-                "⚠️ This model is experimental. "
-                "Always verify important messages through "
-                "official sources."
+                "⚠️ This is an experimental AI system. "
+                "Always verify important messages through official sources."
             )
 
-
-# ==============================
-# ABOUT PROJECT PAGE
-# ==============================
+# ==========================================
+# ABOUT PROJECT
+# ==========================================
 elif page == "About Project":
 
-    st.title("ℹ️ About TruthShield AI")
+    st.markdown("""
+    <div class="hero-box">
+        <div class="status-pill">● PROJECT INFORMATION</div>
+        <h1 style="font-size:32px;margin-top:15px;">
+            About TruthShield AI
+        </h1>
+        <div class="hero-sub">
+            AI-based scam detection and text classification project.
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
-    st.write(
-        "TruthShield AI is an experimental AI-based project "
-        "designed to analyze text and identify possible scam "
-        "messages and news-like content."
-    )
+    st.markdown("## Project Overview")
 
-    st.subheader("⚙️ Technologies Used")
+    st.markdown("""
+    <div class="cyber-card">
+        TruthShield AI is an experimental machine learning platform
+        designed to classify text, identify suspicious message
+        indicators, and help users recognize potential scams.
+    </div>
+    """, unsafe_allow_html=True)
 
-    st.write("""
-    - Python
-    - Streamlit
-    - Machine Learning
-    - Scikit-learn
-    - TF-IDF
-    - Logistic Regression
-    """)
+    st.markdown("## Technologies Used")
 
-    st.subheader("🔍 Detection Features")
+    c1, c2, c3 = st.columns(3)
 
-    st.write("""
-    - Scam text classification
-    - News-like text classification
-    - Normal text classification
-    - Suspicious keyword detection
-    - URL pattern detection
-    - Phone number detection
-    - Sensitive information request detection
-    - Risk level assessment
-    - Risk summary
-    """)
+    with c1:
+        create_card("LANGUAGE", "Python", "Programming language")
 
-    st.divider()
+    with c2:
+        create_card("FRAMEWORK", "Streamlit", "Web application framework")
 
-    st.caption(
-        "TruthShield AI | Educational & Experimental Project"
-    )
+    with c3:
+        create_card("AI ENGINE", "ML", "Text classification")
+
+    st.markdown("## Detection Features")
+
+    features = [
+        "Scam text classification",
+        "News-like classification",
+        "Normal text classification",
+        "Suspicious keyword detection",
+        "URL pattern detection",
+        "Phone number detection",
+        "Sensitive information request detection",
+        "Risk level assessment",
+        "Risk summary",
+        "Analysis report",
+        "Downloadable report"
+    ]
+
+    for feature in features:
+        st.markdown(f"✔️ {feature}")
+
+# ==========================================
+# FOOTER
+# ==========================================
+st.markdown("""
+<div class="footer">
+    🛡️ TRUTHSHIELD AI &nbsp; | &nbsp;
+    AI SECURITY INTELLIGENCE &nbsp; | &nbsp;
+    EDUCATIONAL PROJECT
+</div>
+""", unsafe_allow_html=True)
