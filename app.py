@@ -1,7 +1,10 @@
-
 import streamlit as st
 import joblib
 import re
+
+# LOGIN INTEGRATION
+from auth import auth_page
+from database import init_db
 
 # ==========================================
 # PAGE CONFIG
@@ -11,6 +14,21 @@ st.set_page_config(
     page_icon="🛡️",
     layout="wide"
 )
+
+# ==========================================
+# DATABASE INITIALIZATION
+# ==========================================
+init_db()
+
+# ==========================================
+# LOGIN / AUTHENTICATION
+# ==========================================
+if "authenticated" not in st.session_state:
+    st.session_state["authenticated"] = False
+
+if not st.session_state["authenticated"]:
+    auth_page()
+    st.stop()
 
 # ==========================================
 # THEMES
@@ -87,8 +105,23 @@ page = st.sidebar.radio(
     ["Dashboard", "Analyze Text", "About Project"]
 )
 
+# ==========================================
+# LOGOUT
+# ==========================================
 st.sidebar.divider()
 
+if st.sidebar.button("🚪 Logout", use_container_width=True):
+
+    st.session_state["authenticated"] = False
+
+    st.session_state.pop("username", None)
+    st.session_state.pop("role", None)
+
+    st.rerun()
+
+# ==========================================
+# ENGINE STATUS
+# ==========================================
 st.sidebar.markdown("""
 <div style="padding:12px;border-radius:12px;
 background:rgba(100,100,100,0.08);">
